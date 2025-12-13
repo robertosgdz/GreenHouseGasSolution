@@ -1,0 +1,105 @@
+﻿<UserControl x:Class="GreenHouseGas.WpfApp.Views.MasterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:GreenHouseGas.WpfApp.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="900"
+             Loaded="UserControl_Loaded">
+
+    <!-- RECURSOS: Estilos comunes para los botones -->
+    <UserControl.Resources>
+        <Style x:Key="BaseButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#AAA"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Botón Verde (Refrescar) -->
+        <Style x:Key="GreenButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+            <Setter Property="Background" Value="#E0F7FA"/>
+            <Setter Property="Foreground" Value="#00695C"/>
+            <Setter Property="BorderBrush" Value="#00695C"/>
+        </Style>
+
+        <!-- Botón Blanco (Normal: Nuevo/Editar) -->
+        <Style x:Key="WhiteButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#333"/>
+        </Style>
+
+        <!-- Botón Rojo (Eliminar) -->
+        <Style x:Key="RedButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+            <Setter Property="Background" Value="#FFEBEE"/>
+            <Setter Property="Foreground" Value="#C62828"/>
+            <Setter Property="BorderBrush" Value="#C62828"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Barra Herramientas -->
+            <RowDefinition Height="*"/>
+            <!-- Tabla -->
+        </Grid.RowDefinitions>
+
+        <!-- BARRA DE HERRAMIENTAS (Versión StackPanel limpio) -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Background="Transparent" Margin="0,0,0,10">
+
+            <!-- 1. RECARGAR -->
+            <Button Content="🔄 Refrescar Datos" Click="RefreshButton_Click" Style="{StaticResource GreenButtonStyle}"/>
+
+            <!-- Separador visual -->
+            <Rectangle Width="1" Fill="#DDD" Margin="10,5"/>
+
+            <!-- 2. ACCIONES GENERALES -->
+            <Button Content="➕ Nuevo Registro" Click="NewButton_Click" Style="{StaticResource WhiteButtonStyle}"/>
+            <Button Content="✏️ Editar Seleccionado" Click="EditButton_Click" Style="{StaticResource WhiteButtonStyle}"/>
+
+            <!-- Separador visual -->
+            <Rectangle Width="1" Fill="#DDD" Margin="10,5"/>
+
+            <!-- 3. ACCIONES DE BORRADO -->
+            <Button Content="🗑 Eliminar País (Seleccionado)" Click="DeleteByCountry_Click" Style="{StaticResource RedButtonStyle}"/>
+
+        </StackPanel>
+
+        <!-- TABLA DE DATOS -->
+        <DataGrid x:Name="EmissionsDataGrid" Grid.Row="1" Margin="0,10,0,0"
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single"
+                  BorderThickness="1" BorderBrush="#DDD"
+                  RowHeight="30" AlternatingRowBackground="#FAFAFA">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="País / Región" Binding="{Binding CountryName}" Width="*"/>
+                <DataGridTextColumn Header="Serie" Binding="{Binding SeriesName}" Width="1.5*"/>
+
+                <!-- COLUMNA DE ACCIONES INDIVIDUALES (Botón Rojo por Fila) -->
+                <DataGridTemplateColumn Header="Acciones" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="❌ Borrar ID" 
+                                    Click="DeleteById_Click" 
+                                    Background="#FFF0F0" 
+                                    Foreground="Red" 
+                                    BorderThickness="0"
+                                    Padding="5,2"
+                                    FontSize="11"
+                                    HorizontalAlignment="Center"
+                                    Cursor="Hand"
+                                    ToolTip="Elimina SOLO este registro por su ID"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+    </Grid>
+</UserControl>
