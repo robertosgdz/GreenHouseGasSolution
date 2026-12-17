@@ -44,4 +44,5 @@ jobs:
       - run: dotnet build GreenHouseGas.ConsoleApp
       - run: dotnet build GreenHouseGas.WpfApp
       - run: dotnet build GreenHouseGas.McpClientConsole
-      - run: dotnet build GreenHouseGas.Maui -f net9.0-windows10.0.19041.0
+      # Solo Windows: así no hace falta el componente de Android
+      - run: dotnet build GreenHouseGas.Maui -p:SoloWindows=true
