@@ -1,5 +1,6 @@
 ﻿// Ubicación: src/GreenHouseGas.ConsoleApp/Program.cs
 
+using GreenHouseGas.ChatMcp;
 using GreenHouseGas.ConsoleApp.Services;
 using GreenHouseGas.Core.DTOs;
 using GreenHouseGas.Core.Models;
@@ -27,9 +28,10 @@ while (!apiClient.IsLoggedIn)
 {
     Console.WriteLine("\nPor favor, inicia sesión.");
     Console.Write("Usuario: ");
-    var username = Console.ReadLine() ?? "";
+    var username = Console.ReadLine();
+    if (username == null) return; // se ha cerrado la entrada
     Console.Write("Contraseña: ");
-    var password = Console.ReadLine() ?? "";
+    var password = LeerOculto();
 
     if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
     {
@@ -50,7 +52,8 @@ Console.ForegroundColor = ConsoleColor.Green;
 Console.WriteLine("\n¡Login exitoso!");
 Console.ResetColor();
 
-string currentPersistence = "InMemory";
+// El modo inicial lo decide la configuración de la API
+string currentPersistence = await apiClient.GetPersistenceModeAsync();
 
 // ==========================================================
 // BUCLE DEL MENÚ PRINCIPAL
@@ -74,7 +77,7 @@ while (true)
     Console.WriteLine("0. Salir");
     Console.Write("Elige una opción: ");
 
-    switch (Console.ReadLine())
+    switch (Console.ReadLine() ?? "0") // si se cierra la entrada, sale
     {
         case "1": await HandleLoadData(); break;
         case "2": await HandleListEmissions(); break;
@@ -82,8 +85,6 @@ while (true)
         case "4": await HandleUpdateEmission(); break;
         case "5": await HandleDeleteEmissionById(); break;
         case "6": await HandleDeleteEmissionsByCountry(); break;
-
-        // NUEVA OPCIÓN
         case "7": await HandleMcpChat(); break;
 
         case "9": await HandleConfiguration(); break;
@@ -97,7 +98,7 @@ while (true)
 // ==========================================================
 async Task HandleMcpChat()
 {
-    Console.Clear();
+    if (!Console.IsOutputRedirected) Console.Clear();
     Console.ForegroundColor = ConsoleColor.Cyan;
     Console.WriteLine("=============================================");
     Console.WriteLine("   MODO CHAT INTELIGENTE (MCP + IA)");
@@ -105,65 +106,47 @@ async Task HandleMcpChat()
     Console.ResetColor();
     Console.WriteLine("Escribe 'salir' para volver al menú principal.");
 
-    // Instanciamos el mismo controlador potente que usas en WPF
-    var mcpController = new McpController();
-
-    // Conectamos eventos para ver qué pasa (Logs de colores)
-    mcpController.OnLog += (s, msg) =>
+    await using var chat = new ClienteChatMcp(apiClient.OpcionesChat!);
+    chat.Registro += msg =>
     {
-        // Solo mostramos logs importantes (Manual / IA)
-        if (msg.Contains("[Router]") || msg.Contains("Ejecutando"))
-        {
-            Console.ForegroundColor = ConsoleColor.DarkGray;
-            Console.WriteLine($"   {msg}");
-            Console.ResetColor();
-        }
-    };
-
-    mcpController.OnError += (s, msg) =>
-    {
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine($"   ❌ {msg}");
-        Console.ResetColor();
-    };
-
-    mcpController.OnResponse += (s, msg) =>
-    {
-        Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine($"\n   >>> {msg}\n");
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        Console.WriteLine($"   {msg}");
         Console.ResetColor();
     };
 
     try
     {
-        Console.WriteLine("Conectando con Servidor MCP...");
-        await mcpController.InitializeAsync();
+        await chat.IniciarAsync();
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"Error al iniciar chat: {ex.Message}");
+        Console.WriteLine($"Error al iniciar el chat: {ex.Message}");
         return;
     }
 
-    // Bucle de chat
     while (true)
     {
         Console.ForegroundColor = ConsoleColor.Yellow;
         Console.Write("\nPregunta > ");
         Console.ResetColor();
-
         var input = Console.ReadLine();
+        if (input == null || input.Trim().Equals("salir", StringComparison.OrdinalIgnoreCase)) break;
         if (string.IsNullOrWhiteSpace(input)) continue;
-        if (input.ToLower() == "salir") break;
 
-        await mcpController.ProcessQueryAsync(input);
+        try
+        {
+            var respuesta = await chat.PreguntarAsync(input);
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine($"\n   >>> {respuesta.Texto}");
+            Console.ResetColor();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"   Error: {ex.Message}");
+        }
     }
-
-    // Limpieza al salir
-    await mcpController.ShutdownAsync();
     Console.WriteLine("Cerrando chat...");
 }
-
 
 async Task HandleConfiguration()
 {
@@ -187,7 +170,7 @@ async Task HandleConfiguration()
     var response = await apiClient.SetPersistenceModeAsync(newMode);
 
     Console.WriteLine($"Respuesta del servidor: {response}");
-    currentPersistence = newMode;
+    currentPersistence = await apiClient.GetPersistenceModeAsync();
 }
 
 async Task HandleLoadData()
@@ -382,4 +365,20 @@ async Task HandleDeleteEmissionsByCountry()
         Console.WriteLine($"Fallo: {message}");
         Console.ResetColor();
     }
+}
+
+// Lee la contraseña sin mostrarla en pantalla
+static string LeerOculto()
+{
+    if (Console.IsInputRedirected) return Console.ReadLine() ?? "";
+    var clave = new System.Text.StringBuilder();
+    while (true)
+    {
+        var tecla = Console.ReadKey(intercept: true);
+        if (tecla.Key == ConsoleKey.Enter) break;
+        if (tecla.Key == ConsoleKey.Backspace) { if (clave.Length > 0) { clave.Length--; Console.Write("\b \b"); } }
+        else if (!char.IsControl(tecla.KeyChar)) { clave.Append(tecla.KeyChar); Console.Write('*'); }
+    }
+    Console.WriteLine();
+    return clave.ToString();
 }

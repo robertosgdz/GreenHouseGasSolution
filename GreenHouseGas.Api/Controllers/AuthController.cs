@@ -1,11 +1,10 @@
 ﻿using GreenHouseGas.Core.DTOs;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration; 
-using Microsoft.IdentityModel.Tokens;     
-using System;                             
-using System.IdentityModel.Tokens.Jwt;    
-using System.Security.Claims;             
-using System.Text;                       
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace GreenHouseGas.Api.Controllers
 {
@@ -15,7 +14,6 @@ namespace GreenHouseGas.Api.Controllers
     {
         private readonly IConfiguration _configuration;
 
-        // Inyectamos IConfiguration para poder leer appsettings.json
         public AuthController(IConfiguration configuration)
         {
             _configuration = configuration;
@@ -24,22 +22,33 @@ namespace GreenHouseGas.Api.Controllers
         [HttpPost("login")]
         public IActionResult Login([FromBody] UserLoginDto login)
         {
-            if (login.Username == "admin" && login.Password == "1234")
+            // El usuario y la contraseña se leen de la configuración (sección "Auth"), no del código
+            var usuario = _configuration["Auth:Usuario"];
+            var clave = _configuration["Auth:Clave"];
+            if (string.IsNullOrEmpty(usuario) || string.IsNullOrEmpty(clave))
             {
-                // El usuario es válido, generamos el token real
+                return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                    new { message = "No hay ningún usuario configurado en la API (sección Auth)." });
+            }
+
+            if (Iguales(login.Username, usuario) && Iguales(login.Password, clave))
+            {
                 var token = GenerateJwtToken(login.Username);
                 return Ok(new { token });
             }
-
             return Unauthorized(new { message = "Usuario o contraseña inválidos." });
         }
 
+        // Compara en tiempo constante para no dar pistas por lo que tarda la respuesta
+        private static bool Iguales(string? recibido, string esperado) =>
+            CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(recibido ?? ""), Encoding.UTF8.GetBytes(esperado));
+
         private string GenerateJwtToken(string username)
         {
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            // Los "claims" son información que guardamos dentro del token (payload)
             var claims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub, username),
@@ -50,7 +59,7 @@ namespace GreenHouseGas.Api.Controllers
                 issuer: _configuration["Jwt:Issuer"],
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.Now.AddMinutes(60), // El token expira en 60 minutos
+                expires: DateTime.UtcNow.AddMinutes(60), // El token expira en 60 minutos
                 signingCredentials: credentials);
 
             return new JwtSecurityTokenHandler().WriteToken(token);

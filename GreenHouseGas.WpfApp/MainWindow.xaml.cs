@@ -92,7 +92,7 @@ namespace GreenHouseGas.WpfApp
                 }
             }
             // Si no existe, la creamos
-            AgregarPestana("🤖 Chat MCP", new McpView());
+            AgregarPestana("🤖 Chat MCP", new McpView(ApiClient));
         }
 
         // --- LÓGICA DE PESTAÑAS ---

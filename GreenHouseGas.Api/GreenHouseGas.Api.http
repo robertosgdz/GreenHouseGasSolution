@@ -1,6 +1,20 @@
-@GreenHouseGas.Api_HostAddress = http://localhost:5109
+@api = https://localhost:7265
 
-GET {{GreenHouseGas.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Iniciar sesión (usuario de appsettings.Development.json)
+# @name login
+POST {{api}}/api/auth/login
+Content-Type: application/json
 
-###
+{ "username": "admin", "password": "1234" }
+
+### Cargar el CSV en el sistema de persistencia actual
+POST {{api}}/api/admin/load-data
+Authorization: Bearer {{login.response.body.token}}
+
+### Ver los datos
+GET {{api}}/api/emissions
+Authorization: Bearer {{login.response.body.token}}
+
+### Cambiar a MySQL
+POST {{api}}/api/admin/set-persistence/MySql
+Authorization: Bearer {{login.response.body.token}}

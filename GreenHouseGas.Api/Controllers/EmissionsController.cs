@@ -82,6 +82,11 @@ namespace GreenHouseGas.Api.Controllers
             {
                 return BadRequest("El ID de la ruta no coincide con el ID del cuerpo de la solicitud.");
             }
+
+            if (await _repository.GetByIdAsync(id) == null)
+            {
+                return NotFound();
+            }
             await _repository.UpdateAsync(emissionToUpdate);
             return NoContent();
         }

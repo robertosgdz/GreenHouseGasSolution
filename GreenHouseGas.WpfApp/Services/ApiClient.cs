@@ -2,6 +2,7 @@
 
 using GreenHouseGas.Core.DTOs;
 using GreenHouseGas.Core.Models;
+using ChatMcp = GreenHouseGas.ChatMcp;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -20,15 +21,15 @@ namespace GreenHouseGas.WpfApp.Services
 
         public ApiClient(string baseAddress)
         {
-            _httpClient = new HttpClient
-            {
-                BaseAddress = new Uri(baseAddress)
-            };
+            _httpClient = ChatMcp.HttpApi.Crear(baseAddress);
             _httpClient.DefaultRequestHeaders.Accept.Clear();
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
 
         public bool IsLoggedIn => !string.IsNullOrEmpty(_jwtToken);
+
+        // El chat MCP entra en la API con el mismo usuario
+        public ChatMcp.OpcionesChat? OpcionesChat { get; private set; }
 
         public async Task<bool> LoginAsync(string username, string password)
         {
@@ -40,6 +41,7 @@ namespace GreenHouseGas.WpfApp.Services
                 {
                     var result = await response.Content.ReadFromJsonAsync<JsonElement>();
                     _jwtToken = result.GetProperty("token").GetString();
+                    OpcionesChat = new ChatMcp.OpcionesChat(_httpClient.BaseAddress!.ToString(), username, password);
                     return !string.IsNullOrEmpty(_jwtToken);
                 }
             }
@@ -161,6 +163,22 @@ namespace GreenHouseGas.WpfApp.Services
                 return (true, result.GetProperty("message").GetString() ?? "Eliminación exitosa.");
             }
             return (false, $"Error: {response.StatusCode}.");
+        }
+
+        // Modo de persistencia en el que está la API (InMemory o MySql)
+        public async Task<string> GetPersistenceModeAsync()
+        {
+            if (!IsLoggedIn) return "?";
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _jwtToken);
+            try
+            {
+                var result = await _httpClient.GetFromJsonAsync<JsonElement>("api/admin/persistence");
+                return result.GetProperty("mode").GetString() ?? "?";
+            }
+            catch (Exception)
+            {
+                return "?";
+            }
         }
     }
 }

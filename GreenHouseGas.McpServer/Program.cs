@@ -1,12 +1,14 @@
-﻿using GreenHouseGas.McpServer.Tools;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using ModelContextProtocol.Server;
+using Microsoft.Extensions.Logging;
 
-// Versión "Muda" para WPF
-// Se comunica por Stdio, osea habla directamente con los programas
+// Servidor MCP por stdio: el cliente lo lanza y le habla por la entrada y la salida estándar.
 var builder = Host.CreateApplicationBuilder(args);
+
+// Toda la información de diagnóstico va a la salida de errores para no mezclarse con el protocolo
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
+
 builder.Services.AddMcpServer().WithStdioServerTransport().WithToolsFromAssembly();
-var app = builder.Build();
-DatabaseTools.ConfigureApi("https://localhost:7265");
-await app.RunAsync();
+
+await builder.Build().RunAsync();

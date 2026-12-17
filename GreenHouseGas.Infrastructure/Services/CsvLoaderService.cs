@@ -34,7 +34,7 @@ namespace GreenHouseGas.Infrastructure.Services
             csv.Read();
             csv.ReadHeader();
             // Guardamos los nombres de las columnas para iterar sobre ellas.
-            var headerRecord = csv.HeaderRecord;
+            var headerRecord = csv.HeaderRecord ?? throw new InvalidDataException("El CSV no tiene cabecera.");
 
             var records = new List<GreenHouseGasEmission>();
 
