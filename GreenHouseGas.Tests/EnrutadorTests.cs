@@ -70,6 +70,24 @@ public class EnrutadorLlmTests
         Assert.Null(EnrutadorLlm.Interpretar(texto));
     }
 
+    [Theory]
+    [InlineData("Congo, Dem. Rep.", "Congo, Dem. Rep.")]
+    [InlineData("Congo", "Congo, Rep.")]
+    [InlineData("Egypt", "Egypt, Arab Rep.")]
+    [InlineData("Marruecos", "Morocco")]
+    [InlineData("sudan", "Sudan")]
+    public void Lleva_el_pais_de_la_IA_al_nombre_del_dataset(string paisIa, string esperado)
+    {
+        var llamada = EnrutadorLlm.Interpretar($"{{\"name\": \"GetGdpPerCapita\", \"arguments\": {{\"country\": \"{paisIa}\", \"year\": 2020}}}}");
+        Assert.Equal(esperado, llamada?.Argumentos["country"]);
+    }
+
+    [Fact]
+    public void Rechaza_un_pais_que_no_esta_en_los_datos()
+    {
+        Assert.Null(EnrutadorLlm.Interpretar("{\"name\": \"GetGreenhouseGasEmission\", \"arguments\": {\"country\": \"Spain\", \"year\": 2010}}"));
+    }
+
     [Fact]
     public void La_lista_de_paises_no_necesita_argumentos()
     {

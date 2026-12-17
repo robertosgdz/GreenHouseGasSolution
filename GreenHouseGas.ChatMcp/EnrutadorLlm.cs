@@ -12,7 +12,7 @@ namespace GreenHouseGas.ChatMcp
         private readonly string _url = Environment.GetEnvironmentVariable("LLM_API_URL") ?? "http://127.0.0.1:1234/v1";
         private readonly string? _modelo = Environment.GetEnvironmentVariable("LLM_MODEL");
         private readonly string? _clave = Environment.GetEnvironmentVariable("LLM_API_KEY");
-        private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(60) };
+        private readonly HttpClient _http = new() { Timeout = TimeSpan.FromMinutes(3) }; // la primera pregunta puede tardar mientras se carga el modelo
 
         public event Action<string>? Registro;
 
@@ -72,9 +72,14 @@ namespace GreenHouseGas.ChatMcp
                 var texto = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
                 return Interpretar(texto ?? "");
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            catch (HttpRequestException)
             {
-                Registro?.Invoke("No se puede conectar con la IA. ¿Está encendido el servidor de LM Studio?");
+                Registro?.Invoke($"No se puede conectar con la IA en {_url}. ¿Está encendido LM Studio (u Ollama)?");
+                return null;
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                Registro?.Invoke("La IA ha tardado demasiado en responder.");
                 return null;
             }
         }
@@ -101,7 +106,10 @@ namespace GreenHouseGas.ChatMcp
                     : null;
 
                 if (string.IsNullOrEmpty(pais) || anio == null) return null;
-                return LlamadaHerramienta.Crear(nombre, pais, anio);
+
+                // El país tiene que ser uno del dataset: así no se consulta un país que el modelo se ha inventado
+                var paisDataset = EnrutadorReglas.NombreEnDataset(pais);
+                return paisDataset == null ? null : LlamadaHerramienta.Crear(nombre, paisDataset, anio);
             }
             catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
             {

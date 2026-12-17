@@ -48,6 +48,14 @@ namespace GreenHouseGas.ChatMcp
                 .FirstOrDefault();
         }
 
+        // Convierte el nombre que da la IA en el del dataset (primero el nombre exacto,
+        // después los nombres conocidos). Devuelve null si el país no está en los datos.
+        public static string? NombreEnDataset(string pais)
+        {
+            var exacto = Paises.Values.FirstOrDefault(v => v.Equals(pais.Trim(), StringComparison.OrdinalIgnoreCase));
+            return exacto ?? BuscarPais(pais);
+        }
+
         // Minúsculas y sin tildes, para que "País" y "pais" sean lo mismo
         public static string Normalizar(string texto)
         {

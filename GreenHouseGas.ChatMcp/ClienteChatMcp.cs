@@ -69,7 +69,7 @@ namespace GreenHouseGas.ChatMcp
 
             if (llamada == null)
                 return new RespuestaChat(
-                    "No he entendido la pregunta. Prueba, por ejemplo: «emisiones de Kenia en 2020» o «lista de países».",
+                    "No he entendido la pregunta. Solo tengo datos de países africanos entre 2018 y 2023. Prueba, por ejemplo: «emisiones de Kenia en 2020» o «lista de países».",
                     enrutador);
 
             Registro?.Invoke($"Enrutador {enrutador}: {llamada.Nombre}");

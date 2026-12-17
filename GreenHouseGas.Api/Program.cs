@@ -1,4 +1,4 @@
-using GreenHouseGas.Api;
+﻿using GreenHouseGas.Api;
 using GreenHouseGas.Core.Repositories;
 using GreenHouseGas.Core.Services;
 using GreenHouseGas.Infrastructure.Persistence;
@@ -32,8 +32,11 @@ builder.Services.AddSingleton<IPersistenceStateService, PersistenceStateService>
 
 // La versión de MySQL se indica en la configuración en vez de detectarla:
 // así la API arranca y funciona en memoria aunque MySQL esté apagado.
-var connectionString = configuration.GetConnectionString("DefaultConnection") ?? "";
-var versionMySql = new MySqlServerVersion(Version.Parse(configuration["MySqlVersion"] ?? "8.0.36"));
+// La contraseña de MySQL se guarda fuera del repositorio (secretos de usuario o variable de entorno MySqlClave)
+var conexionMySql = new MySqlConnector.MySqlConnectionStringBuilder(configuration.GetConnectionString("DefaultConnection") ?? "");
+if (!string.IsNullOrEmpty(configuration["MySqlClave"])) conexionMySql.Password = configuration["MySqlClave"];
+var connectionString = conexionMySql.ConnectionString;
+var versionMySql = new MySqlServerVersion(Version.Parse(configuration["MySqlVersion"] ?? "8.4.0"));
 builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(connectionString, versionMySql));
 
 builder.Services.AddSingleton<InMemoryRepository>(); // Singleton para que guarde los datos en memoria
