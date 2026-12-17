@@ -17,11 +17,13 @@ public class ApiDePrueba : WebApplicationFactory<Program>
     // Por defecto: arranca en memoria y con usuario configurado
     public string ModoInicial { get; init; } = "InMemory";
     public bool ConUsuario { get; init; } = true;
+    // Por defecto, un MySQL que no existe (puerto 1)
+    public string CadenaMySql { get; init; } = "Server=127.0.0.1;Port=1;Database=Nada;Uid=root;Connect Timeout=2;";
 
     protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
     {
         builder.UseSetting("PersistenceMode", ModoInicial);
-        builder.UseSetting("ConnectionStrings:DefaultConnection", "Server=127.0.0.1;Port=1;Database=Nada;Uid=root;Connect Timeout=2;");
+        builder.UseSetting("ConnectionStrings:DefaultConnection", CadenaMySql);
         builder.UseSetting("Auth:Usuario", ConUsuario ? "prueba" : "");
         builder.UseSetting("Auth:Clave", ConUsuario ? "clave-de-prueba" : "");
     }
