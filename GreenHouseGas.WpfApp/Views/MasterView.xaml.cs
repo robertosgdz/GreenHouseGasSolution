@@ -104,7 +104,7 @@ namespace GreenHouseGas.WpfApp.Views
         private async void DeleteById_Click(object sender, RoutedEventArgs e)
         {
             // 1. Recuperamos el botón que fue pulsado
-            var button = sender as Button;
+            if (sender is not Button button) return;
 
             // 2. Obtenemos el objeto de datos vinculado a esa fila (DataContext)
             var emissionToDelete = button.DataContext as GreenHouseGas.Core.Models.GreenHouseGasEmission;

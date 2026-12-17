@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="GreenHouseGas.Maui.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:GreenHouseGas.Maui.Views"
+    Title="Emisiones África"
+    FlyoutBehavior="Flyout">
+
+    <!-- Menú de navegación -->
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,30,20,20" BackgroundColor="{StaticResource Primary}">
+            <Label Text="Emisiones África" FontSize="22" FontAttributes="Bold" TextColor="White" />
+            <Label Text="Datos del Banco Mundial, 2018-2023" FontSize="13" TextColor="#DCEFD9" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+
+    <!-- Inicio de sesión: no aparece en el menú -->
+    <ShellContent Route="login" FlyoutItemIsVisible="False" Shell.FlyoutBehavior="Disabled"
+                  ContentTemplate="{DataTemplate views:LoginPage}" />
+
+    <FlyoutItem Title="Datos" Route="datos">
+        <ShellContent Title="Datos" ContentTemplate="{DataTemplate views:MaestroPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="Configuración" Route="config">
+        <ShellContent Title="Configuración" ContentTemplate="{DataTemplate views:ConfiguracionPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="Chat MCP" Route="chat">
+        <ShellContent Title="Chat MCP" ContentTemplate="{DataTemplate views:ChatPage}" />
+    </FlyoutItem>
+
+    <MenuItem Text="Cerrar sesión" Clicked="CerrarSesion_Clicked" />
+
+</Shell>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GreenHouseGas.Maui.ViewModels"
+             x:Class="GreenHouseGas.Maui.Views.ConfiguracionPage"
+             x:DataType="vm:ConfiguracionViewModel"
+             Title="Configuración">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14" MaximumWidthRequest="560">
+
+            <Border Padding="16" StrokeShape="RoundRectangle 12" Stroke="{AppThemeBinding Light=#DCE5DA, Dark=#333}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Sistema de persistencia" FontSize="18" FontAttributes="Bold" />
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Modo actual: " />
+                                <Span Text="{Binding Modo}" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Text="En memoria los datos se pierden al parar la API; en MySQL se guardan." FontSize="13"
+                           TextColor="{StaticResource Gray500}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="Usar memoria" Command="{Binding CambiarModoCommand}" CommandParameter="InMemory"
+                                AutomationId="ModoMemoria" />
+                        <Button Grid.Column="1" Text="Usar MySQL" Command="{Binding CambiarModoCommand}" CommandParameter="MySql"
+                                AutomationId="ModoMySql" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Padding="16" StrokeShape="RoundRectangle 12" Stroke="{AppThemeBinding Light=#DCE5DA, Dark=#333}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Importar datos" FontSize="18" FontAttributes="Bold" />
+                    <Label Text="Carga el CSV del Banco Mundial (54 países africanos, 2018-2023) en el modo actual." FontSize="13"
+                           TextColor="{StaticResource Gray500}" />
+                    <Button Text="Importar CSV" Command="{Binding ImportarCommand}" AutomationId="Importar" />
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding Ocupado}" IsVisible="{Binding Ocupado}" />
+            <Label Text="{Binding Mensaje}" FontSize="14">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding EsError}" Value="True">
+                        <Setter Property="TextColor" Value="#C62828" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+
+            <Label Text="{Binding Direccion, StringFormat='API: {0}'}" FontSize="12" TextColor="{StaticResource Gray500}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

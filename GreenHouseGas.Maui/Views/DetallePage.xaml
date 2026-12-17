@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GreenHouseGas.Maui.ViewModels"
+             xmlns:m="clr-namespace:GreenHouseGas.Maui.Models"
+             x:Class="GreenHouseGas.Maui.Views.DetallePage"
+             x:DataType="vm:DetalleViewModel"
+             Title="{Binding Titulo}">
+
+    <ContentPage.Resources>
+        <!-- Los mensajes de error solo se ven si tienen texto -->
+        <Style x:Key="TextoError" TargetType="Label">
+            <Setter Property="TextColor" Value="#C62828" />
+            <Setter Property="FontSize" Value="13" />
+            <Style.Triggers>
+                <Trigger TargetType="Label" Property="Text" Value="">
+                    <Setter Property="IsVisible" Value="False" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8" MaximumWidthRequest="560">
+
+            <Label Text="País" FontAttributes="Bold" />
+            <Entry Text="{Binding Pais}" Placeholder="Ejemplo: Kenya" AutomationId="Pais" />
+            <Label Text="{Binding ErrorPais}" Style="{StaticResource TextoError}" />
+
+            <Label Text="Serie" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Picker ItemsSource="{Binding OpcionesSerie}" SelectedItem="{Binding Serie}"
+                    ItemDisplayBinding="{Binding Corto, x:DataType=m:Serie}" Title="Elige una serie" AutomationId="Serie" />
+            <Label Text="{Binding ErrorSerie}" Style="{StaticResource TextoError}" />
+            <Label Text="{Binding Unidad}" FontSize="13" TextColor="{StaticResource Gray500}" />
+
+            <Label Text="Valores por año" FontAttributes="Bold" Margin="0,12,0,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Anios}" Spacing="6">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FilaAnio">
+                        <Grid ColumnDefinitions="70,*" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                            <Label Text="{Binding Anio}" VerticalOptions="Center" FontSize="16" />
+                            <Entry Grid.Column="1" Text="{Binding Texto}" Keyboard="Numeric" Placeholder="Sin dato"
+                                   AutomationId="{Binding Anio, StringFormat='Anio{0}'}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Error}" Style="{StaticResource TextoError}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding Error}" Style="{StaticResource TextoError}" FontSize="14" Margin="0,8,0,0" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0">
+                <Button Text="Cancelar" Command="{Binding CancelarCommand}" BackgroundColor="{StaticResource Gray300}"
+                        TextColor="{StaticResource Gray900}" />
+                <Button Grid.Column="1" Text="Guardar" Command="{Binding GuardarCommand}" AutomationId="Guardar" />
+            </Grid>
+            <ActivityIndicator IsRunning="{Binding Ocupado}" IsVisible="{Binding Ocupado}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -24,7 +24,7 @@ namespace GreenHouseGas.WpfApp.Views
             };
         }
 
-        public void CargarDatos(GreenHouseGasEmission emission)
+        public void CargarDatos(GreenHouseGasEmission? emission)
         {
             // Si viene nulo (desde el botón Nuevo), creamos uno nuevo
             if (emission == null)

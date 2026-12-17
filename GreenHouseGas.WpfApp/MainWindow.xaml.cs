@@ -52,7 +52,7 @@ namespace GreenHouseGas.WpfApp
         }
 
         // --- ABRIR DETALLE (Helper) ---
-        private void AbrirDetalle(GreenHouseGas.Core.Models.GreenHouseGasEmission item)
+        private void AbrirDetalle(GreenHouseGas.Core.Models.GreenHouseGasEmission? item)
 {
     var detailView = new DetailView(ApiClient);
 
@@ -85,7 +85,7 @@ namespace GreenHouseGas.WpfApp
             // Evitamos duplicar la pestaña del chat
             foreach (TabItem item in MainTabControl.Items)
             {
-                if (item.Header.ToString().Contains("Chat MCP"))
+                if (item.Header?.ToString()?.Contains("Chat MCP") == true)
                 {
                     MainTabControl.SelectedItem = item;
                     return;
@@ -116,7 +116,7 @@ namespace GreenHouseGas.WpfApp
 
         private void CloseTab_Click(object sender, RoutedEventArgs e)
         {
-            var btn = sender as Button;
+            if (sender is not Button btn) return;
             var tabItem = FindParent<TabItem>(btn);
             if (tabItem != null)
             {
@@ -124,7 +124,7 @@ namespace GreenHouseGas.WpfApp
             }
         }
 
-        private static T FindParent<T>(DependencyObject child) where T : DependencyObject
+        private static T? FindParent<T>(DependencyObject child) where T : DependencyObject
         {
             DependencyObject parentObject = VisualTreeHelper.GetParent(child);
             if (parentObject == null) return null;
